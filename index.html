@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EmailMasterAI - AI-Powered Email Assistant</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📧 EmailMasterAI</h1>
+            <p class="subtitle">AI-Powered Email Management System</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-btn" data-tab="load">Load Emails</button>
+            <button class="tab-btn active" data-tab="read">Read & Analyze</button>
+            <button class="tab-btn" data-tab="reply">Reply to Emails</button>
+            <button class="tab-btn" data-tab="send">Send Email</button>
+        </div>
+
+        <!-- Load Emails Tab -->
+        <div class="tab-content" id="load">
+            <div class="card">
+                <h2>Load Emails from IMAP</h2>
+                <div class="form-group" style="background: #e7f3ff; padding: 15px; border-radius: 4px; border-left: 4px solid #2196F3; margin-bottom: 20px;">
+                    <strong>ℹ️ Note:</strong> Email loading runs in the background to prevent timeouts. You can continue using the system while emails are being loaded. Progress will be shown below.
+                </div>
+                <div class="form-group">
+                    <label>Number of Days:</label>
+                    <input type="number" id="loadDaysBack" value="30" min="1" max="90">
+                </div>
+                <button class="btn btn-primary" id="loadEmailsBtn" onclick="loadEmails()">Load Emails</button>
+                <div id="loadStatus" class="status-message"></div>
+                <div id="loadProgress" style="margin-top: 10px; display: none;">
+                    <div style="background: #f0f0f0; border-radius: 4px; height: 20px; position: relative; overflow: hidden;">
+                        <div id="loadProgressBar" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); height: 100%; width: 0%; transition: width 0.3s ease;"></div>
+                        <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; color: #333;">
+                            <span id="loadProgressText">0%</span>
+                        </div>
+                    </div>
+                </div>
+                <div id="loadedEmailsList" class="result-box" style="margin-top: 20px;"></div>
+            </div>
+        </div>
+
+        <!-- Read & Analyze Tab -->
+        <div class="tab-content active" id="read">
+            <div class="card">
+                <h2>Read & Analyze Emails</h2>
+                <div class="form-group" style="background: #e7f3ff; padding: 15px; border-radius: 4px; border-left: 4px solid #2196F3; margin-bottom: 20px;">
+                    <strong>ℹ️ Note:</strong> This system works only on emails that have been loaded using the "Load Emails" tab. Please load emails first before analyzing.
+                </div>
+                <div class="form-group">
+                    <label>Select Email to Analyze (Optional):</label>
+                    <select id="emailToAnalyze" onchange="onEmailSelectionChange()">
+                        <option value="">-- Analyze All Emails --</option>
+                    </select>
+                    <small class="help-text">Select a specific email to analyze only that email, or leave as "Analyze All Emails" to analyze all loaded emails.</small>
+                </div>
+                <div class="form-group" id="daysBackGroup">
+                    <label>Days to Look Back:</label>
+                    <input type="number" id="daysBack" value="30" min="1" max="90">
+                    <small class="help-text">This field is only used when analyzing all emails.</small>
+                </div>
+                <div class="form-group">
+                    <label>Your Requirement (Prompt):</label>
+                    <textarea id="analysisPrompt" rows="4" placeholder="Example: Read emails from the last 10 days and tell me what is important."></textarea>
+                    <small class="help-text">Examples:
+                        <ul>
+                            <li>Read emails from the last 10 days and tell me what is important.</li>
+                            <li>Explain to me what the last 10 emails are trying to say.</li>
+                            <li>From the last 10 days of emails, tell me which emails are important and which are not. For the important ones, explain what they want to say in Gujarati.</li>
+                        </ul>
+                    </small>
+                </div>
+                <button class="btn btn-primary" onclick="analyzeEmails()">Analyze Emails</button>
+                <div id="analysisStatus" class="status-message"></div>
+                <div id="analysisResult" class="result-box"></div>
+            </div>
+        </div>
+
+        <!-- Reply Tab -->
+        <div class="tab-content" id="reply">
+            <div class="card">
+                <h2>Reply to Emails</h2>
+                <div class="form-group">
+                    <label>Select Email to Reply:</label>
+                    <select id="emailToReply" onchange="loadEmailDetails()">
+                        <option value="">-- Select an email --</option>
+                    </select>
+                    <button class="btn btn-secondary" onclick="loadSavedEmailsForReply()">Refresh Email List</button>
+                </div>
+                <div id="emailDetails" class="email-details"></div>
+                <div class="form-group">
+                    <label>Your Requirement (in English or Gujarati):</label>
+                    <textarea id="replyPrompt" rows="3" placeholder="Example: Reply politely that I will check and get back soon."></textarea>
+                </div>
+                <button class="btn btn-primary" onclick="generateReply()">Generate & Send Reply</button>
+                <div id="replyStatus" class="status-message"></div>
+                <div id="replyPreview" class="result-box"></div>
+            </div>
+        </div>
+
+        <!-- Send Email Tab -->
+        <div class="tab-content" id="send">
+            <div class="card">
+                <h2>Send New Email</h2>
+                <div class="form-group">
+                    <label>To (Recipient Email): <span style="color: red;">*</span></label>
+                    <input type="email" id="sendEmailTo" class="form-control" placeholder="recipient@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label>CC (Optional):</label>
+                    <input type="text" id="sendEmailCC" class="form-control" placeholder="cc1@example.com, cc2@example.com">
+                    <small class="help-text">Separate multiple emails with commas</small>
+                </div>
+                <div class="form-group">
+                    <label>BCC (Optional):</label>
+                    <input type="text" id="sendEmailBCC" class="form-control" placeholder="bcc1@example.com, bcc2@example.com">
+                    <small class="help-text">Separate multiple emails with commas</small>
+                </div>
+                <div class="form-group">
+                    <label>Your Requirement (Prompt):</label>
+                    <textarea id="sendEmailPrompt" rows="3" placeholder="Example: Write a professional email to request a meeting next week."></textarea>
+                    <small class="help-text">Describe what you want to say in the email. The AI will generate both the subject and body.</small>
+                </div>
+                <button class="btn btn-primary" onclick="generateNewEmail()">Generate Email</button>
+                <div id="sendEmailStatus" class="status-message"></div>
+                <div id="sendEmailPreview" class="result-box"></div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <p class="footer-text">Developed by <strong>Jasmin Vaghela</strong></p>
+            <div class="footer-links">
+                <a href="https://github.com/yourusername/emailMasterAI" target="_blank" rel="noopener noreferrer" class="footer-link" title="GitHub">
+                    <i class="fab fa-github"></i> GitHub
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="assets/js/app.js"></script>
+</body>
+</html>
+

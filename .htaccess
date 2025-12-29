@@ -1,0 +1,39 @@
+# EmailMasterAI Apache Configuration
+
+# Enable error reporting (disable in production)
+# php_flag display_errors On
+# php_value error_reporting E_ALL
+
+# Protect config files
+<FilesMatch "^(config\.php|config_data\.json)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Enable CORS (if needed for API access)
+# Header set Access-Control-Allow-Origin "*"
+
+# Set default charset
+AddDefaultCharset UTF-8
+
+# Prevent directory listing
+Options -Indexes
+
+# Enable rewrite engine (if needed)
+# RewriteEngine On
+
+# Security headers
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set X-XSS-Protection "1; mode=block"
+</IfModule>
+
+# PHP settings
+<IfModule mod_php7.c>
+    php_value upload_max_filesize 10M
+    php_value post_max_size 10M
+    php_value max_execution_time 300
+    php_value max_input_time 300
+</IfModule>
+

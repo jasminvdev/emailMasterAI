@@ -1,0 +1,61 @@
+<?php
+/**
+ * EmailMasterAI Configuration File
+ * 
+ * IMPORTANT: 
+ * 1. Copy this file to config.php
+ * 2. Configure all settings below before using the system
+ * 3. Never commit config.php to version control
+ */
+
+// Email Configuration (IMAP - for reading emails)
+define('IMAP_HOST', 'imap.gmail.com'); // Change to your email provider's IMAP server
+define('IMAP_PORT', 993);
+define('IMAP_ENCRYPTION', 'ssl'); // 'ssl' or 'tls'
+define('IMAP_USERNAME', 'your-email@gmail.com'); // Your email address
+define('IMAP_PASSWORD', 'your-app-password'); // Your email password or app password
+
+// Email Configuration (SMTP - for sending emails)
+define('SMTP_HOST', 'smtp.gmail.com'); // Change to your email provider's SMTP server
+define('SMTP_PORT', 587);
+define('SMTP_ENCRYPTION', 'tls'); // 'ssl' or 'tls'
+define('SMTP_USERNAME', 'your-email@gmail.com'); // Your email address
+define('SMTP_PASSWORD', 'your-app-password'); // Your email password or app password
+define('SMTP_FROM_EMAIL', 'your-email@gmail.com'); // Email address to send from
+define('SMTP_FROM_NAME', 'Your Name'); // Display name for sent emails
+
+// AI Configuration
+// Supported providers: 'openai', 'deepseek', 'anthropic', 'gemini', 'google', 'grok', 'xai'
+define('AI_PROVIDER', 'gemini'); // Choose your AI provider
+define('AI_API_KEY', 'your-api-key-here'); // Your AI API key
+define('AI_MODEL', 'gemini-2.5-flash'); // Model to use
+define('AI_BASE_URL', 'https://api.openai.com/v1'); // API base URL (for OpenAI, use default)
+
+// Application Settings
+define('TIMEZONE', 'UTC'); // Your timezone (e.g., 'America/New_York', 'Europe/London', 'Asia/Kolkata')
+define('MAX_EMAILS_TO_READ', 100); // Maximum number of emails to read at once
+define('DEFAULT_DAYS_BACK', 30); // Default days to look back for emails
+
+// Database Configuration (optional - for storing email history)
+define('DB_ENABLED', false); // Set to true if you want to use database
+define('DB_HOST', 'localhost');
+define('DB_NAME', 'emailmasterai');
+define('DB_USER', 'your-db-username');
+define('DB_PASS', 'your-db-password');
+
+// Error Reporting (set to false in production)
+define('DEBUG_MODE', true);
+
+// Set timezone
+date_default_timezone_set(TIMEZONE);
+
+// Error reporting
+if (DEBUG_MODE) {
+    error_reporting(E_ALL);
+    ini_set('display_errors', 1);
+} else {
+    error_reporting(0);
+    ini_set('display_errors', 0);
+}
+?>
+
